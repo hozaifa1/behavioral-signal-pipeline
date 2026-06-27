@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Behavioral Signal Pipeline — real-time intent engine</title>
+<meta name="description" content="A real-time behavioral intelligence engine: captures granular interaction signals from any webpage, streams them through an event-driven pipeline, and classifies user intent with an LLM. A proof-of-concept built on the architecture Markopolo runs at scale." />
+<meta name="theme-color" content="#070708" />
+<meta property="og:title" content="Behavioral Signal Pipeline" />
+<meta property="og:description" content="Real-time behavioral intelligence: signal capture → event queue → dual storage → LLM intent classification." />
+<meta property="og:type" content="website" />
+<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<!-- nav -->
+<nav class="nav" id="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#top">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h3l3-8 6 16 3-8h3"/></svg>
+      </span>
+      <span>Signal&nbsp;Pipeline</span>
+    </a>
+    <div class="nav-links">
+      <a href="#pipeline">Pipeline</a>
+      <a href="#demo">Live demo</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#notes">Notes</a>
+    </div>
+    <a class="nav-cta" href="#demo">
+      See it live
+      <span class="chip" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+    </a>
+  </div>
+</nav>
+
+<!-- hero -->
+<header class="hero wrap" id="top">
+  <div class="hero-grid">
+    <div>
+      <span class="eyebrow reveal"><span class="dot"></span> Behavioral intelligence engine</span>
+      <h1 class="reveal" data-d="1">Read intent from <em>every signal</em> a visitor leaves behind.</h1>
+      <p class="hero-sub reveal" data-d="2">A real-time pipeline that captures micro-behavioral signals from any webpage, streams them through a message queue into dual storage, and classifies user intent with an LLM — the architecture Markopolo runs at scale, rebuilt end to end.</p>
+      <div class="hero-cta reveal" data-d="3">
+        <a class="btn btn-primary" href="#demo">Try the demo<span class="chip" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+        <a class="btn btn-ghost" href="#pipeline">How it works</a>
+      </div>
+      <div class="hero-stats reveal" data-d="4">
+        <div class="stat"><div class="n">202</div><div class="l">Accepted · non-blocking</div></div>
+        <div class="stat"><div class="n">2</div><div class="l">Storage engines</div></div>
+        <div class="stat"><div class="n">&lt;10ms</div><div class="l">Ingest latency</div></div>
+      </div>
+    </div>
+
+    <!-- hero signal trace card -->
+    <div class="bezel reveal trace-card" data-d="3">
+      <div class="core" style="padding:0;overflow:hidden;border-radius:16px;position:relative;">
+        <div class="trace-label"><span class="live-dot"></span> signal stream</div>
+        <svg viewBox="0 0 420 300" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="rgba(198,242,78,0.18)"/>
+              <stop offset="1" stop-color="rgba(198,242,78,0)"/>
+            </linearGradient>
+          </defs>
+          <g stroke="rgba(255,255,255,0.05)" stroke-width="1">
+            <line x1="0" y1="75" x2="420" y2="75"/><line x1="0" y1="150" x2="420" y2="150"/><line x1="0" y1="225" x2="420" y2="225"/>
+          </g>
+          <path id="traceArea" fill="url(#fade)" d=""/>
+          <path id="traceLine" fill="none" stroke="#c6f24e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" d=""/>
+          <circle id="traceHead" r="3.5" fill="#c6f24e"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- pipeline -->
+<section id="pipeline" class="wrap">
+  <div class="section-head reveal">
+    <span class="eyebrow"><span class="dot"></span> The pipeline</span>
+    <h2>Ingestion stays fast. Processing happens behind a queue.</h2>
+    <p>The API never blocks on a database write. It hands every event to RabbitMQ and returns <span class="mono">202&nbsp;Accepted</span> in milliseconds. A background worker drains the queue into two stores built for two different jobs.</p>
+  </div>
+
+  <div class="pipe reveal" data-d="1">
+    <div class="pipe-rail">
+      <div class="stage"><div class="core">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>
+        <h4>Browser tracker</h4>
+        <div class="desc">scroll depth · clicks<br/>hover · exit-intent</div>
+        <span class="tag">~1.2 kB · async</span>
+      </div><span class="spark"></span></div>
+
+      <div class="stage"><div class="core">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></span>
+        <h4>NestJS API</h4>
+        <div class="desc">validate DTO<br/>publish · return</div>
+        <span class="tag">POST /events → 202</span>
+      </div><span class="spark"></span></div>
+
+      <div class="stage"><div class="core">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="4" height="8" rx="1"/><rect x="10" y="8" width="4" height="8" rx="1"/><rect x="17" y="8" width="4" height="8" rx="1"/></svg></span>
+        <h4>RabbitMQ</h4>
+        <div class="desc">durable queue<br/>shock absorber</div>
+        <span class="tag">persistent msgs</span>
+      </div><span class="spark"></span></div>
+
+      <div class="stage"><div class="core">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3"/></svg></span>
+        <h4>Worker</h4>
+        <div class="desc">consume · ack<br/>nack on failure</div>
+        <span class="tag">manual ack</span>
+      </div><span class="spark"></span></div>
+
+      <div class="stage"><div class="core">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></span>
+        <h4>Dual storage</h4>
+        <div class="desc">Postgres · profiles<br/>ClickHouse · events</div>
+        <span class="tag">upsert + append</span>
+      </div></div>
+    </div>
+
+    <div class="pipe-outcomes">
+      <div class="bezel"><div class="core" style="padding:22px;display:flex;gap:14px;align-items:center;">
+        <span class="ico" style="width:28px;height:28px;color:var(--signal)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a4 4 0 0 1 4 4c0 1.5-.8 2.3-1.5 3-.6.6-1 1.2-1 2.5M12 18h.01"/><circle cx="12" cy="12" r="9"/></svg></span>
+        <div><h4 style="font-family:var(--sans);font-weight:600;font-size:15px;margin-bottom:3px;">LLM segmentation</h4><div class="desc" style="font-family:var(--mono);font-size:11.5px;color:var(--ink-mute)">GPT-4o-mini reads the profile → intent + channel + message. Rule-based fallback when the API is down.</div></div>
+      </div></div>
+      <div class="bezel"><div class="core" style="padding:22px;display:flex;gap:14px;align-items:center;">
+        <span class="ico" style="width:28px;height:28px;color:var(--signal)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M9 19v-7M14 19V9M19 19v-4"/><path d="M3 19h18"/></svg></span>
+        <div><h4 style="font-family:var(--sans);font-weight:600;font-size:15px;margin-bottom:3px;">Live dashboard</h4><div class="desc" style="font-family:var(--mono);font-size:11.5px;color:var(--ink-mute)">ClickHouse aggregations served at GET /dashboard, polled every 5 s by the React UI.</div></div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- demo -->
+<section id="demo" class="wrap">
+  <div class="section-head reveal">
+    <span class="eyebrow"><span class="dot"></span> Live demo</span>
+    <h2>The dashboard, running on simulated traffic.</h2>
+    <p>The analytics feed mimics events streaming through the pipeline. The segmentation panel runs the engine's real rule-based classifier — adjust a profile and watch intent shift in your browser, no backend required.</p>
+  </div>
+
+  <div class="demo-grid">
+    <!-- analytics -->
+    <div class="panel bezel reveal" data-d="1"><div class="core">
+      <div class="panel-head">
+        <h3>Live analytics</h3>
+        <span class="live"><span class="live-dot"></span> streaming</span>
+      </div>
+      <div class="bignum-l">Total events captured</div>
+      <div class="bignum" id="totalEvents">0</div>
+      <div class="delta" id="eventDelta">+0 in the last tick</div>
+      <div class="dist" id="dist"></div>
+    </div></div>
+
+    <!-- segmentation -->
+    <div class="panel bezel reveal" data-d="2"><div class="core">
+      <div class="panel-head">
+        <h3>Intent segmentation</h3>
+        <span class="live mono">rule engine</span>
+      </div>
+      <div class="seg-controls">
+        <div class="ctrl">
+          <label>Sessions <b><span id="sessVal">3</span></b></label>
+          <input type="range" id="sessions" min="1" max="20" value="3" />
+        </div>
+        <div class="ctrl">
+          <label>Avg scroll depth <b><span id="scrollVal">45</span>%</b></label>
+          <input type="range" id="scroll" min="0" max="100" value="45" />
+        </div>
+      </div>
+
+      <div class="seg-out">
+        <div class="seg-verdict">
+          <span class="intent-pill" id="intentPill">browsing</span>
+          <div class="ring">
+            <svg width="58" height="58" viewBox="0 0 58 58">
+              <circle cx="29" cy="29" r="25" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="4"/>
+              <circle id="ringFill" cx="29" cy="29" r="25" fill="none" stroke="var(--signal)" stroke-width="4" stroke-linecap="round" stroke-dasharray="157" stroke-dashoffset="157"/>
+            </svg>
+            <span class="pct" id="confPct">0%</span>
+          </div>
+          <div style="font-family:var(--mono);font-size:11px;color:var(--ink-mute);line-height:1.5">confidence<br/>score</div>
+        </div>
+        <div class="seg-meta">
+          <div class="cell"><div class="l">Recommended channel</div><div class="val" id="channelVal">Email</div></div>
+          <div class="cell"><div class="l">Signal strength</div><div class="val" id="strengthVal">Low</div></div>
+        </div>
+        <div class="seg-msg">
+          <div class="l">Generated message</div>
+          <p id="segMsg">"Still exploring? Here's what most people look at next."</p>
+        </div>
+        <div class="seg-note">Thresholds: sessions&nbsp;≥&nbsp;10 + scroll&nbsp;≥&nbsp;70% → ready_to_buy · sessions&nbsp;≥&nbsp;4 or scroll&nbsp;≥&nbsp;50% → high_intent · else browsing. This is the exact fallback the engine uses when the LLM is unavailable.</div>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+<!-- architecture -->
+<section id="architecture" class="wrap">
+  <div class="section-head reveal">
+    <span class="eyebrow"><span class="dot"></span> Architecture</span>
+    <h2>Six decisions that make it production-shaped.</h2>
+    <p>Not a toy. Every piece maps to a real concern an analytics platform hits in production.</p>
+  </div>
+
+  <div class="bento">
+    <div class="item reveal" data-d="1"><div class="core spotlight">
+      <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg></span>
+      <h4>Event-driven ingestion</h4>
+      <p>Publish-and-return keeps the API hot. Traffic spikes pile into the queue instead of timing out requests or melting the database.</p>
+    </div></div>
+    <div class="item reveal wide" data-d="2"><div class="core spotlight">
+      <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="7" cy="6" rx="4" ry="2"/><path d="M3 6v6c0 1.1 1.8 2 4 2s4-.9 4-2V6"/><ellipse cx="17" cy="12" rx="4" ry="2"/><path d="M13 12v6c0 1.1 1.8 2 4 2s4-.9 4-2v-6"/></svg></span>
+      <h4>Two stores, two jobs</h4>
+      <p>PostgreSQL holds upserted user profiles for fast operational reads. ClickHouse appends every raw event — columnar storage makes aggregations 10–100× faster than row-based scans. Right tool, right workload.</p>
+    </div></div>
+    <div class="item reveal" data-d="1"><div class="core spotlight">
+      <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg></span>
+      <h4>Reliable acks</h4>
+      <p>Manual acknowledgment with nack-on-failure. A worker crash re-queues the message — events are never silently dropped.</p>
+    </div></div>
+    <div class="item reveal" data-d="2"><div class="core spotlight">
+      <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a4 4 0 0 1 4 4c0 1.5-.8 2.3-1.5 3-.6.6-1 1.2-1 2.5M12 18h.01"/><circle cx="12" cy="12" r="9"/></svg></span>
+      <h4>LLM with a safety net</h4>
+      <p>GPT-4o-mini under a strict JSON contract. If the key is missing or the call fails, deterministic rules take over — the endpoint never returns nothing.</p>
+    </div></div>
+    <div class="item reveal" data-d="3"><div class="core spotlight">
+      <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 18 22 12 16 6M8 6 2 12 8 18"/></svg></span>
+      <h4>Non-blocking tracker</h4>
+      <p>A tiny snippet, debounced scroll, errors swallowed so it can never break the host page. Persists a visitor id in localStorage.</p>
+    </div></div>
+    <div class="item reveal wide" data-d="1"><div class="core spotlight">
+      <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>
+      <h4>One command to run it all</h4>
+      <p>RabbitMQ, PostgreSQL and ClickHouse spin up together with <span class="mono">docker compose up -d</span>. The whole stack is reproducible from a clean machine in under a minute.</p>
+    </div></div>
+  </div>
+
+  <div class="stack reveal" data-d="2" style="margin-top:34px">
+    <span>TypeScript</span><span>NestJS</span><span>RabbitMQ</span><span>PostgreSQL</span><span>ClickHouse</span><span>Prisma</span><span>OpenAI GPT-4o-mini</span><span>React</span><span>Docker</span>
+  </div>
+</section>
+
+<!-- notes -->
+<section id="notes" class="wrap">
+  <div class="section-head reveal">
+    <span class="eyebrow"><span class="dot"></span> Engineering notes</span>
+    <h2>The four questions, answered straight.</h2>
+  </div>
+  <div class="notes">
+    <div class="note bezel reveal" data-d="1"><div class="core">
+      <div class="q">What it does</div>
+      <h3>Captures intent in real time</h3>
+      <p>A JS tracker fires behavioral events to a NestJS API, which queues them in RabbitMQ and returns immediately. A worker writes profiles to PostgreSQL and raw events to ClickHouse. An LLM endpoint reads a profile and classifies intent into browsing / high-intent / ready-to-buy with a personalized message and channel.</p>
+    </div></div>
+    <div class="note bezel reveal" data-d="2"><div class="core">
+      <div class="q">AI tools used</div>
+      <h3>GPT-4o-mini under contract</h3>
+      <p>Structured prompt engineering forces strict JSON: constrained enums for intent and channel, a confidence score, and a sub-100-character message. Graceful degradation to threshold-based rules whenever the API key is missing or the call fails.</p>
+    </div></div>
+    <div class="note bezel reveal" data-d="1"><div class="core">
+      <div class="q">What I learned</div>
+      <h3>Separate ingestion from processing</h3>
+      <p>A message queue is a shock absorber — spikes accumulate instead of overwhelming the DB. Columnar storage wins for analytics because it only reads the columns a query touches. Proper ack/nack semantics keep poison messages from blocking the queue, and upserts avoid read-modify-write races.</p>
+    </div></div>
+    <div class="note bezel reveal" data-d="2"><div class="core">
+      <div class="q">What I'd improve</div>
+      <h3>Edge model, sessions, DLQ</h3>
+      <p>Replace the API call with a sub-10 MB local model on behavioral sequences — the way ATHENA runs. Add session stitching across devices, a dead-letter queue with replay for failed jobs, auth and rate-limiting on the endpoints, and OpenTelemetry tracing across the full lifecycle.</p>
+    </div></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <div class="muted">Behavioral Signal Pipeline — a proof-of-concept behavioral intelligence engine.</div>
+      <div class="mono">Source kept private · built for the Markopolo application</div>
+    </div>
+    <a class="btn btn-ghost" href="#top" style="font-size:13px;padding:10px 18px">Back to top</a>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
